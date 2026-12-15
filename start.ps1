@@ -9,11 +9,6 @@ $jar = Join-Path $root 'backend\target\memory-site-1.0.0.jar'
 & (Join-Path $root 'scripts\init-mysql.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'MySQL 初始化失败' }
 
-if (-not $SkipBuild -or -not (Test-Path -LiteralPath $jar)) {
-    & (Join-Path $root 'build.ps1')
-    if ($LASTEXITCODE -ne 0) { throw '应用构建失败' }
-}
-
 $logDir = Join-Path $root 'backend\logs'
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 $pidFile = Join-Path $logDir 'backend.pid'
@@ -26,6 +21,17 @@ if (Test-Path -LiteralPath $pidFile) {
             Start-Sleep -Milliseconds 500
         }
     }
+}
+Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -eq 'java.exe' -and $_.CommandLine -match 'memory-site-1\.0\.0\.jar' } |
+    ForEach-Object {
+        Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
+    }
+Start-Sleep -Milliseconds 400
+
+if (-not $SkipBuild -or -not (Test-Path -LiteralPath $jar)) {
+    & (Join-Path $root 'build.ps1')
+    if ($LASTEXITCODE -ne 0) { throw '应用构建失败' }
 }
 
 $env:APP_UPLOAD_DIR = Join-Path $root 'backend\uploads'

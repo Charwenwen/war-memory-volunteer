@@ -794,9 +794,21 @@ onMounted(async () => {
 }
 
 @media (max-width: 1050px) {
+  .home-hero {
+    display: block;
+    min-height: auto;
+    padding: 126px 0 38px;
+  }
+
   .hero-inner {
     grid-template-columns: 1fr;
     align-items: start;
+  }
+
+  .hero-stats {
+    position: static;
+    margin-top: 38px;
+    transform: none;
   }
 
   .hero-side-card {
@@ -837,7 +849,6 @@ onMounted(async () => {
 
 @media (max-width: 760px) {
   .home-hero {
-    min-height: auto;
     padding: 118px 0 42px;
     background-position: 76% 50%;
   }
@@ -863,10 +874,8 @@ onMounted(async () => {
   }
 
   .hero-stats {
-    position: static;
     grid-template-columns: repeat(2, 1fr);
-    margin-top: 36px;
-    transform: none;
+    margin-top: 34px;
   }
 
   .hero-stats div:nth-child(3) {

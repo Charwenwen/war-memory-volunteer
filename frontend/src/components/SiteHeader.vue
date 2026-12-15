@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../stores/auth'
 
-defineEmits(['replay-opening'])
+const emit = defineEmits(['replay-opening'])
 
 const router = useRouter()
 const auth = useAuth()
@@ -23,6 +23,11 @@ function toggleMenu(name) {
 function closeAll() {
   openMenu.value = ''
   mobileOpen.value = false
+}
+
+function replayOpening() {
+  closeAll()
+  emit('replay-opening')
 }
 
 async function logout() {
@@ -126,7 +131,7 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="nav-actions">
-        <button class="opening-button" type="button" title="重播开场动画" @click="$emit('replay-opening'); closeAll()">
+        <button class="opening-button" type="button" title="重播开场动画" @click="replayOpening">
           <span aria-hidden="true">▶</span>
           开场
         </button>
@@ -170,9 +175,20 @@ onBeforeUnmount(() => {
         <div>
           <span class="mobile-label">和平行动</span>
           <RouterLink to="/activities" @click="closeAll">志愿活动</RouterLink>
+          <RouterLink v-if="auth.isAuthenticated.value" to="/dashboard" @click="closeAll">协作中心</RouterLink>
+          <RouterLink v-else to="/login" @click="closeAll">登录</RouterLink>
+          <RouterLink v-if="!auth.isAuthenticated.value" to="/register" @click="closeAll">注册账号</RouterLink>
+          <button class="mobile-link-button" type="button" @click="replayOpening">重播开场动画</button>
+        </div>
+      </div>
+      <div v-if="auth.isAuthenticated.value" class="mobile-account">
+        <div>
+          <strong>{{ auth.state.user.displayName }}</strong>
+          <span>@{{ auth.state.user.username }} · {{ roleLabel }}</span>
+        </div>
+        <div class="mobile-account-actions">
           <RouterLink to="/dashboard" @click="closeAll">协作中心</RouterLink>
-          <RouterLink to="/login" @click="closeAll">登录</RouterLink>
-          <RouterLink to="/register" @click="closeAll">注册账号</RouterLink>
+          <button type="button" @click="logout">退出登录</button>
         </div>
       </div>
       <RouterLink class="mobile-cta" to="/activities" @click="closeAll">查看正在开展的志愿活动 <span>↗</span></RouterLink>
@@ -281,12 +297,16 @@ onBeforeUnmount(() => {
 .nav-dropdown {
   position: absolute;
   top: calc(100% + 17px);
-  left: 50%;
+  left: -8px;
   display: grid;
   grid-template-columns: 215px 1fr;
   gap: 10px;
-  width: 670px;
+  width: min(670px, calc(100vw - 28px));
+  max-height: calc(100dvh - 92px);
   padding: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid rgba(246, 237, 231, 0.14);
   border-radius: 16px;
   background: rgba(19, 5, 8, 0.985);
@@ -294,9 +314,11 @@ onBeforeUnmount(() => {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate(-50%, 10px);
+  transform: translateY(10px);
   transition: opacity 0.24s, transform 0.3s var(--ease), visibility 0.24s;
   white-space: normal;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 111, 106, 0.55) transparent;
   backdrop-filter: blur(18px);
 }
 
@@ -315,7 +337,7 @@ onBeforeUnmount(() => {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
 }
 
 .dropdown-lead {
@@ -343,7 +365,8 @@ onBeforeUnmount(() => {
   margin: 14px 0 10px;
   font-family: var(--display);
   font-size: 22px;
-  line-height: 1.25;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
 }
 
 .dropdown-lead p {
@@ -389,6 +412,7 @@ onBeforeUnmount(() => {
   font-family: var(--display);
   font-size: 14px;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .nav-actions {
@@ -490,7 +514,9 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: center;
     margin-left: auto;
-    padding: 8px 15px;
+    min-width: 60px;
+    min-height: 42px;
+    padding: 10px 16px;
     border: 0;
     border-radius: 999px;
     background: var(--lt);
@@ -501,12 +527,15 @@ onBeforeUnmount(() => {
 
   .mobile-drawer {
     position: fixed;
-    top: 66px;
+    top: 68px;
     left: 14px;
     right: 14px;
     z-index: 89;
     display: block;
+    max-height: calc(100dvh - 82px);
     padding: 17px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border: 1px solid rgba(246, 237, 231, 0.14);
     border-radius: 16px;
     background: rgba(19, 5, 8, 0.985);
@@ -518,6 +547,7 @@ onBeforeUnmount(() => {
     transform: translateY(-8px);
     transition: opacity 0.25s, transform 0.3s var(--ease), visibility 0.25s;
     backdrop-filter: blur(18px);
+    -webkit-overflow-scrolling: touch;
   }
 
   .mobile-drawer.open {
@@ -542,8 +572,8 @@ onBeforeUnmount(() => {
   }
 
   .mobile-drawer-head button {
-    width: 30px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
     border: 1px solid rgba(246, 237, 231, 0.2);
     border-radius: 50%;
     background: transparent;
@@ -576,17 +606,87 @@ onBeforeUnmount(() => {
   }
 
   .mobile-grid a {
-    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 9px 0;
     border-bottom: 1px solid rgba(246, 237, 231, 0.09);
     font-family: var(--display);
     font-size: 15px;
     font-weight: 650;
   }
 
+  .mobile-link-button {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 9px 0;
+    border: 0;
+    border-bottom: 1px solid rgba(246, 237, 231, 0.09);
+    background: transparent;
+    color: #f2918c;
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 650;
+    text-align: left;
+  }
+
+  .mobile-account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 2px 0 14px;
+    padding: 12px;
+    border: 1px solid rgba(246, 237, 231, 0.12);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .mobile-account strong {
+    display: block;
+    font-family: var(--display);
+    font-size: 15px;
+  }
+
+  .mobile-account span {
+    display: block;
+    margin-top: 3px;
+    color: rgba(246, 237, 231, 0.47);
+    font-family: var(--util);
+    font-size: 9px;
+  }
+
+  .mobile-account-actions {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 5px;
+    text-align: right;
+  }
+
+  .mobile-account-actions a,
+  .mobile-account-actions button {
+    min-height: 34px;
+    padding: 7px 10px;
+    border: 1px solid rgba(246, 237, 231, 0.18);
+    border-radius: 7px;
+    background: transparent;
+    color: rgba(246, 237, 231, 0.78);
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+
+  .mobile-account-actions button {
+    color: #f49a95;
+    border-color: rgba(235, 96, 92, 0.32);
+  }
+
   .mobile-cta {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-height: 44px;
     padding: 11px 13px;
     border-radius: 9px;
     background: linear-gradient(90deg, #961118, #58080d);
@@ -606,9 +706,10 @@ onBeforeUnmount(() => {
   }
 
   .mobile-drawer {
-    top: 58px;
+    top: 62px;
     left: 10px;
     right: 10px;
+    max-height: calc(100dvh - 74px);
   }
 }
 </style>

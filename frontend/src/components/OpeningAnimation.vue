@@ -581,6 +581,8 @@ onBeforeUnmount(() => {
   .skip-button {
     right: 5vw;
     bottom: 54px;
+    min-height: 42px;
+    padding: 10px 14px;
   }
 }
 

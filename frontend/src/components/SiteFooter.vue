@@ -132,6 +132,14 @@ defineEmits(['replay-opening'])
     grid-template-columns: 1fr;
     gap: 40px;
   }
+
+  .footer-links a,
+  .footer-links button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 4px 0;
+  }
 }
 
 @media (max-width: 620px) {
@@ -141,6 +149,14 @@ defineEmits(['replay-opening'])
 
   .footer-links {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-links a,
+  .footer-links button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 4px 0;
   }
 
   .footer-bottom {

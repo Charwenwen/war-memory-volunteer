@@ -41,6 +41,8 @@
 html {
   background: var(--dark);
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html.opening-lock,
@@ -71,6 +73,7 @@ body::before {
 a {
   color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button,
@@ -82,11 +85,19 @@ select {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 img {
   display: block;
   max-width: 100%;
+}
+
+input,
+textarea,
+select {
+  touch-action: manipulation;
 }
 
 ::selection {
@@ -181,6 +192,7 @@ img {
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
 }
 
 .display-title .accent {
@@ -565,6 +577,7 @@ img {
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
 }
 
 .page-hero h1 .accent {
@@ -671,6 +684,12 @@ img {
 
   .page-hero::after {
     inset: 10px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }
 
