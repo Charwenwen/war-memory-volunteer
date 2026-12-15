@@ -1,14 +1,14 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 
 Write-Output '[1/3] 构建 Vue 前端...'
 Push-Location (Join-Path $root 'frontend')
 try {
     if (-not (Test-Path -LiteralPath 'node_modules')) {
-        npm install --no-audit --no-fund
+        & npm.cmd install --no-audit --no-fund
         if ($LASTEXITCODE -ne 0) { throw 'npm install 失败' }
     }
-    npm run build
+    & npm.cmd run build
     if ($LASTEXITCODE -ne 0) { throw 'Vue 生产构建失败' }
 } finally {
     Pop-Location

@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'SilentlyContinue'
+﻿$ErrorActionPreference = 'SilentlyContinue'
 $root = $PSScriptRoot
 $pidFile = Join-Path $root 'backend\logs\backend.pid'
 if (Test-Path -LiteralPath $pidFile) {

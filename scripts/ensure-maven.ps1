@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $toolsDir = Join-Path $root 'tools'
 $mavenDir = Join-Path $toolsDir 'apache-maven-3.9.9'
